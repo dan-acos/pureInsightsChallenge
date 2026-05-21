@@ -46,5 +46,24 @@ services:
     working_dir: /app
     command: ["python", "src/app.py"]
 
+  ui:
+    build:
+      context: ./ui
+      dockerfile: Dockerfile
+    container_name: search-ui
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      - ELASTICSEARCH_URL=http://elasticsearch:9200
+      - INDEX_NAME=documents
+      - EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
+      - LOG_LEVEL=INFO
+      - DEBUG_ERRORS=false
+    volumes:
+      - ./ui/src:/app/src
+    ports:
+      - "8000:8000"
+
 volumes:
   es_data:
